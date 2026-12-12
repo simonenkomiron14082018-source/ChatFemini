@@ -1,0 +1,39 @@
+
+name: Build ChatFemini APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Prepare project
+        run: |
+          unzip ChatFemini_source_project.zip -d source
+          flutter create --project-name chatfemini --platforms android app
+          cp source/pubspec.yaml app/pubspec.yaml
+          cp -r source/lib app/
+          cp -r source/assets app/
+
+      - name: Build APK
+        working-directory: app
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatFemini-APK
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          
